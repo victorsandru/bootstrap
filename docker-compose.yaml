@@ -70,6 +70,6 @@ networks:
 
 secrets:
     pihole_password:
-        file: /run/bootstrap/pihole_password
+        file: /var/lib/bootstrap-stack/secrets/pihole_password
     forgejo_secret_key:
-        file: /run/bootstrap/forgejo_secret_key
+        file: /var/lib/bootstrap-stack/secrets/forgejo_secret_key
