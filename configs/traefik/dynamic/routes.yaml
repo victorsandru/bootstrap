@@ -17,7 +17,11 @@ http:
       ipAllowList:
         sourceRange:
           - "192.168.100.0/24"
-  
+    pihole-admin:
+      redirectRegex:
+        regex: '^https://([^/]+)/$'
+        replacement: 'https://${1}/admin/'
+
   routers:
     dashboard:
       rule: "Host(`traefik.lan.vslab.ca`)"
@@ -33,4 +37,4 @@ http:
       rule: "Host(`pihole.lan.vslab.ca`)"
       entryPoints: [websecure]
       service: pihole
-      middlewares: [lan-only]
+      middlewares: [lan-only, pihole-admin]
