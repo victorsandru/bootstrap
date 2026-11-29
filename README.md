@@ -38,10 +38,16 @@ Decrypt (on the Pi, after `git push node main`):
 cd ~/bootstrap
 export SOPS_AGE_KEY_FILE=/var/lib/sops/age/keys.txt
 S=/var/lib/bootstrap-stack/secrets
-sops -d --extract '["pihole_password"]'    secrets.enc.yaml > $S/pihole_password
-sops -d --extract '["forgejo_secret_key"]' secrets.enc.yaml > $S/forgejo_secret_key
+sops -d --extract '["pihole_password"]'        secrets.enc.yaml > $S/pihole_password
+sops -d --extract '["forgejo_secret_key"]'     secrets.enc.yaml > $S/forgejo_secret_key
+sops -d --extract '["cloudflare_api_token"]'   secrets.enc.yaml > $S/cloudflare_api_token
+sops -d --extract '["traefik_dashboard_auth"]' secrets.enc.yaml > $S/traefik_dashboard_auth
 chmod 0444 $S/*
-docker compose up -d --force-recreate pihole forgejo
+docker compose up -d --force-recreate pihole forgejo traefik
 ```
+
+`cloudflare_api_token` is a Cloudflare API token scoped to **Zone → DNS → Edit** on `vslab.ca` only; traefik uses it for DNS-01 challenges.
+
+`traefik_dashboard_auth` is the basic-auth line for the Traefik dashboard, generated with `htpasswd -nB admin` (bcrypt). Don't double the `$` signs; compose never parses this file.
 
 `chmod 0444` lets forgejo (uid 1500) read its secret inside the container; the `0700` directory keeps other host users out.

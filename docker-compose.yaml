@@ -1,4 +1,30 @@
 services:
+    traefik:
+        image: traefik@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17 #v3.8.0
+        container_name: traefik
+        restart: unless-stopped
+        security_opt:
+            - no-new-privileges
+        networks:
+            - forgejo
+            - pihole-web
+        environment:
+            CF_DNS_API_TOKEN_FILE: "/run/secrets/cloudflare_api_token"
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./configs/traefik/static/traefik.yaml:/etc/traefik/traefik.yaml:ro
+            - ./configs/traefik/dynamic:/etc/traefik/dynamic:ro
+            - /var/lib/bootstrap-stack/traefik:/acme
+        secrets:
+            - cloudflare_api_token
+            - traefik_dashboard_auth
+        healthcheck:
+            test: ["CMD", "traefik", "healthcheck", "--ping"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
     pihole:
         container_name: pihole
         image: pihole/pihole:2026.11.0
@@ -6,10 +32,6 @@ services:
             # DNS Ports
             - "53:53/tcp"
             - "53:53/udp"
-            # Default HTTP Port
-            - "80:80/tcp"
-            # Default HTTPs Port. FTL will generate a self-signed certificate
-            - "443:443/tcp"
         environment:
             TZ: "America/Toronto"
             WEBPASSWORD_FILE: "pihole_password"
@@ -17,6 +39,8 @@ services:
             FTLCONF_dns_reply_host_IPv4: "192.168.100.200"
             FTLCONF_dns_reply_host_force4: "true"
             FTLCONF_dns_upstreams: "172.30.0.3#5335"
+            FTLCONF_dns_domain_name: "lan.vslab.ca"
+            FTLCONF_dns_hosts: "192.168.100.200 pi.lan.vslab.ca;192.168.100.200 pihole.lan.vslab.ca;192.168.100.200 forgejo.lan.vslab.ca;192.168.100.200 traefik.lan.vslab.ca"
         volumes:
             - "/var/lib/bootstrap-stack/pihole:/etc/pihole"
         cap_add:
@@ -26,6 +50,7 @@ services:
         networks:
             dns-services:
                 ipv4_address: 172.30.0.2
+            pihole-web:
         depends_on: [unbound]
         secrets:
             - pihole_password
@@ -46,6 +71,10 @@ services:
         environment:
             FORGEJO__security__SECRET_KEY_URI: "file:/run/secrets/forgejo_secret_key"
             FORGEJO__DEFAULT__APP_NAME: "forgejo"
+            FORGEJO__server__ROOT_URL: "https://forgejo.lan.vslab.ca/"
+            FORGEJO__server__SSH_DOMAIN: "forgejo.lan.vslab.ca"
+            FORGEJO__server__SSH_PORT: "222"
+            FORGEJO__server__SSH_LISTEN_PORT: "2222"
             FORGEJO__database__DB_TYPE: "sqlite3"
             FORGEJO__cache__ADAPTER: "twoqueue"
             FORGEJO__cache__HOST: '{"size": 100, "recent_ratio":0.25, "ghost_ratio":0.5}'
@@ -55,7 +84,6 @@ services:
             - /etc/localtime:/etc/localtime:ro
             - /var/lib/bootstrap-stack/forgejo/data:/var/lib/gitea
         ports:
-            - "3000:3000"
             - "222:2222"
         secrets:
             - forgejo_secret_key
@@ -67,9 +95,14 @@ networks:
                 - subnet: 172.30.0.0/24
     forgejo:
         external: false
+    pihole-web:
 
 secrets:
     pihole_password:
         file: /var/lib/bootstrap-stack/secrets/pihole_password
     forgejo_secret_key:
         file: /var/lib/bootstrap-stack/secrets/forgejo_secret_key
+    cloudflare_api_token:
+        file: /var/lib/bootstrap-stack/secrets/cloudflare_api_token
+    traefik_dashboard_auth:
+        file: /var/lib/bootstrap-stack/secrets/traefik_dashboard_auth
