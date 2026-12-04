@@ -12,19 +12,20 @@ resource "kubernetes_namespace_v1" "argocd" {
   }
 }
 
-resource "helm_release" "argocd" {
-  name       = "argocd"
-  repository = "https://argoproj.github.io/argo-helm"
-  chart      = "argo-cd"
-  version    = "10.20.4"
-  namespace  = kubernetes_namespace_v1.argocd.metadata[0].name
+# uncomment when needed to bootstrap argocd from scratch
+# resource "helm_release" "argocd" {
+#   name       = "argocd"
+#   repository = "https://argoproj.github.io/argo-helm"
+#   chart      = "argo-cd"
+#   version    = "10.20.4"
+#   namespace  = kubernetes_namespace_v1.argocd.metadata[0].name
 
-  values = [yamlencode({
-    configs = {
-      cm = { "kustomize.buildOptions" = "--enable-helm" }
-    }
-  })]
-}
+#   values = [yamlencode({
+#     configs = {
+#       cm = { "kustomize.buildOptions" = "--enable-helm" }
+#     }
+#   })]
+# }
 
 resource "kubernetes_secret_v1" "argocd_git_access_token" {
   metadata {
@@ -40,7 +41,7 @@ resource "kubernetes_secret_v1" "argocd_git_access_token" {
     password = local.argocd_git_access_token
   }
 
-  depends_on = [helm_release.argocd]
+  # depends_on = [helm_release.argocd]
 }
 
 resource "helm_release" "root_app" {
