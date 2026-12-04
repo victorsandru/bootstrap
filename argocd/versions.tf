@@ -8,6 +8,10 @@ terraform {
       source  = "opentofu/kubernetes"
       version = "3.6.0"
     }
+    sops = {
+      source  = "carlpett/sops"
+      version = "1.3"
+    }
   }
 }
 
