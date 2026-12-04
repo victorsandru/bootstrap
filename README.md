@@ -21,6 +21,13 @@ WSL:
 Mac:
     `SOPS_AGE_KEY="$(op read 'op://<vault>/<key>/<field>')" sops edit secrets.enc.yaml`
 
+To load the key automatically (needed for `tofu`), add to `~/.bashrc`. SOPS runs this command whenever it needs to decrypt, so the key never touches disk:
+```bash
+export SOPS_AGE_KEY_CMD="op.exe read op://<vault>/<key>/<field>"   # WSL
+export SOPS_AGE_KEY_CMD="op read op://<vault>/<key>/<field>"       # Mac
+```
+Don't add quotes around the `op://` path; SOPS may not run the command through a shell, so the quotes would be passed through literally.
+
 #### Deploying secrets to the host
 
 Secrets are encrypted in `secrets.enc.yaml` and decrypted by hand on the Pi into

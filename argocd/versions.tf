@@ -13,14 +13,20 @@ terraform {
       version = "1.3"
     }
   }
+
+  backend "kubernetes" {
+    secret_suffix = "argocd"
+    namespace     = "kube-system"
+    config_path   = "~/.kube/config"
+  }
 }
 
 provider "helm" {
-  kubernetes {
-    config_path = "~/pi.kubeconfig"
+  kubernetes = {
+    config_path = "~/.kube/config"
   }
 }
 
 provider "kubernetes" {
-  config_path = "~/pi.kubeconfig"
+  config_path = "~/.kube/config"
 }
