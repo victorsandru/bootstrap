@@ -40,7 +40,6 @@ services:
             FTLCONF_dns_reply_host_force4: "true"
             FTLCONF_dns_upstreams: "172.30.0.3#5335"
             FTLCONF_dns_domain_name: "lan.vslab.ca"
-            FTLCONF_dns_hosts: "192.168.100.200 pi.lan.vslab.ca;192.168.100.200 pihole.lan.vslab.ca;192.168.100.200 forgejo.lan.vslab.ca;192.168.100.200 traefik.lan.vslab.ca"
         volumes:
             - "/var/lib/bootstrap-stack/pihole:/etc/pihole"
         cap_add:
