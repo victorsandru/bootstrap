@@ -89,7 +89,21 @@ services:
             - "222:2222"
         secrets:
             - forgejo_secret_key
-
+    tailscale:
+        image: tailscale/tailscale@sha256:f35eb2bb8142b452a8f3bd04b163406200c3a28cb11437b539efdec9bad23a9c #v1.106.4
+        container_name: tailscale
+        hostname: tailscale-pi
+        environment:
+        - TS_AUTHKEY="tailscale_auth_key"
+        - TS_STATE_DIR=/var/lib/tailscale
+        volumes:
+        - ./tailscale-state:/var/lib/tailscale
+        cap_add:
+        - net_admin
+        - net_raw
+        restart: unless-stopped
+        secrets:
+            - tailscale_auth_key
 networks:
     dns-services:
         ipam:
@@ -108,3 +122,5 @@ secrets:
         file: /var/lib/bootstrap-stack/secrets/cloudflare_api_token
     traefik_dashboard_auth:
         file: /var/lib/bootstrap-stack/secrets/traefik_dashboard_auth
+    tailscale_auth_key:
+        file: /var/lib/bootstrap-stack/secrets/tailscale_auth_key
