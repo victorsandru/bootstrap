@@ -94,7 +94,7 @@ services:
         container_name: tailscale
         hostname: tailscale-pi
         environment:
-        - TS_AUTHKEY="tailscale_auth_key"
+        - TS_AUTHKEY=file:/run/secrets/tailscale_auth_key
         - TS_STATE_DIR=/var/lib/tailscale
         volumes:
         - ./tailscale-state:/var/lib/tailscale
