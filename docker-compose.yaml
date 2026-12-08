@@ -105,6 +105,9 @@ services:
         restart: unless-stopped
         secrets:
             - tailscale_auth_key
+        networks:
+            - tailscale
+
 networks:
     dns-services:
         ipam:
@@ -113,6 +116,10 @@ networks:
     forgejo:
         external: false
     pihole-web:
+    tailscale:
+        ipam:
+            config:
+                - subnet: 172.39.0.0/24
 
 secrets:
     pihole_password:
