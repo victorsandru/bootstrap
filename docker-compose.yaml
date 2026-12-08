@@ -96,6 +96,7 @@ services:
         environment:
         - TS_AUTHKEY=file:/run/secrets/tailscale_auth_key
         - TS_STATE_DIR=/var/lib/tailscale
+        - TS_ROUTES=192.168.100.200/32
         volumes:
         - ./tailscale-state:/var/lib/tailscale
         cap_add:
