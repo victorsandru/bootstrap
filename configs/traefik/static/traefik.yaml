@@ -41,6 +41,7 @@ api:
   dashboard: true
 
 ping: {}
+accessLog: {}
 
 log:
   level: INFO

@@ -119,7 +119,7 @@ networks:
     tailscale:
         ipam:
             config:
-                - subnet: 172.39.0.0/24
+                - subnet: 172.31.39.0/24
 
 secrets:
     pihole_password:

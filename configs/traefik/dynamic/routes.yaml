@@ -10,10 +10,11 @@ http:
           - url: "http://pihole:80"
 
   middlewares:
-    tailscale:
+    trusted:
       ipAllowList:
         sourceRange:
-          - "172.39.0.0/24"
+          - "172.31.39.0/24"
+          - "192.168.100.0/24"
     dashboard-auth:
       basicAuth:
         usersFile: "/run/secrets/traefik_dashboard_auth"
@@ -36,7 +37,7 @@ http:
       rule: "Host(`forgejo.lan.vslab.ca`)"
       entryPoints: [websecure]
       service: forgejo
-      middlewares: [lan-only, tailscale]
+      middlewares: [trusted]
     pihole:
       rule: "Host(`pihole.lan.vslab.ca`)"
       entryPoints: [websecure]
