@@ -114,8 +114,13 @@ networks:
             config:
                 - subnet: 172.30.0.0/24
     forgejo:
-        external: false
+        ipam:
+            config:
+                - subnet: 172.31.40.0/24
     pihole-web:
+        ipam:
+            config:
+                - subnet: 172.31.41.0/24
     tailscale:
         ipam:
             config:
