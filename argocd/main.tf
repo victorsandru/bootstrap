@@ -1,9 +1,9 @@
-data "sops_file" "secrets" {
+ephemeral "sops_file" "secrets" {
   source_file = "../secrets.enc.yaml"
 }
 
 locals {
-  argocd_git_access_token = data.sops_file.secrets.data["argocd_git_access_token"]
+  argocd_git_access_token = ephemeral.sops_file.secrets.data["argocd_git_access_token"]
 }
 
 resource "kubernetes_namespace_v1" "argocd" {
@@ -12,20 +12,24 @@ resource "kubernetes_namespace_v1" "argocd" {
   }
 }
 
-# uncomment when needed to bootstrap argocd from scratch
-# resource "helm_release" "argocd" {
-#   name       = "argocd"
-#   repository = "https://argoproj.github.io/argo-helm"
-#   chart      = "argo-cd"
-#   version    = "10.20.4"
-#   namespace  = kubernetes_namespace_v1.argocd.metadata[0].name
+resource "helm_release" "argocd" {
+  name       = "argocd"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argo-cd"
+  version    = "10.20.4"
+  namespace  = kubernetes_namespace_v1.argocd.metadata[0].name
 
-#   values = [yamlencode({
-#     configs = {
-#       cm = { "kustomize.buildOptions" = "--enable-helm" }
-#     }
-#   })]
-# }
+  values = [yamlencode({
+    configs = {
+      cm = { "kustomize.buildOptions" = "--enable-helm" }
+    }
+  })]
+
+  lifecycle {
+    ignore_changes  = all
+    prevent_destroy = true
+  }
+}
 
 resource "kubernetes_secret_v1" "argocd_git_access_token" {
   metadata {
@@ -34,14 +38,15 @@ resource "kubernetes_secret_v1" "argocd_git_access_token" {
     labels    = { "argocd.argoproj.io/secret-type" = "repository" }
   }
 
-  data = {
+  data_wo = {
     type     = "git"
     url      = "https://forgejo.lan.vslab.ca/victor/infra.git"
     username = "argocd"
     password = local.argocd_git_access_token
   }
+  data_wo_revision = 1
 
-  # depends_on = [helm_release.argocd]
+  depends_on = [helm_release.argocd]
 }
 
 resource "helm_release" "root_app" {

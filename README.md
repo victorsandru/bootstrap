@@ -23,8 +23,8 @@ Mac:
 
 To load the key automatically (needed for `tofu`), add to `~/.bashrc`. SOPS runs this command whenever it needs to decrypt, so the key never touches disk:
 ```bash
-export SOPS_AGE_KEY_CMD="op.exe read op://<vault>/<key>/<field>"   # WSL
-export SOPS_AGE_KEY_CMD="op read op://<vault>/<key>/<field>"       # Mac
+export SOPS_AGE_KEY_CMD="op.exe read op://Atlas/AgePersonal/private"   # WSL
+export SOPS_AGE_KEY_CMD="op read op://Atlas/AgePersonal/private"       # Mac
 ```
 Don't add quotes around the `op://` path; SOPS may not run the command through a shell, so the quotes would be passed through literally.
 
@@ -39,6 +39,15 @@ mise run talos:render-config w-op5080       # print the full config (contains se
 mise run talos:diff                         # dry-run against every node
 mise run talos:apply-node w-op5080 -- --mode=no-reboot
 ```
+
+#### Bootstrapping the cluster (Cilium, Argo CD)
+
+Talos runs without a CNI, so nothing schedules until Cilium is up. Apply in order:
+```bash
+(cd cilium && tofu init && tofu apply)   # CNI, nodes go Ready
+(cd argocd && tofu init && tofu apply)   # Argo CD, repo secret, root app
+```
+The Cilium and Argo CD releases are install-once (`ignore_changes = all`, `prevent_destroy`): after the first apply Argo manages them, so later applies leave them alone. Keep `cilium/values.yaml` networking settings in line with the Cilium app in the infra repo.
 
 #### Deploying secrets to the host
 

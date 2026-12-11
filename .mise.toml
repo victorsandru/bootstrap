@@ -1,4 +1,5 @@
 [tools]
 talosctl = "1.14.5"
+opentofu = "1.13.11"
 sops = "3.13.3"
 yq = "4.54.3"
