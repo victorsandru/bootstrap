@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Apply Talos config to a node (extra flags pass through, e.g. --mode=no-reboot)"
+#MISE dir="{{config_root}}/talos"
+#MISE confirm="Apply Talos config to {{usage.node}}?"
+#USAGE arg "<node>" help="Node host from cluster.yaml"
+#USAGE arg "[args]" var=#true help="Extra talosctl apply-config flags"
+set -euo pipefail
+ip="$(yq -e ".nodes[] | select(.host == \"$usage_node\") | .ip" cluster.yaml)"
+talosctl -n "$ip" apply-config -f <(mise run -q talos:render-config "$usage_node") ${usage_args:-}

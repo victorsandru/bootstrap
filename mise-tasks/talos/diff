@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Show the pending config diff for every node (dry-run, applies nothing)"
+#MISE dir="{{config_root}}/talos"
+set -euo pipefail
+for host in $(yq -r '.nodes[].host' cluster.yaml); do
+    echo "== $host"
+    ip="$(yq -r ".nodes[] | select(.host == \"$host\") | .ip" cluster.yaml)"
+    talosctl -n "$ip" apply-config --dry-run -f <(mise run -q talos:render-config "$host")
+done

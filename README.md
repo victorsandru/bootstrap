@@ -28,6 +28,18 @@ export SOPS_AGE_KEY_CMD="op read op://<vault>/<key>/<field>"       # Mac
 ```
 Don't add quotes around the `op://` path; SOPS may not run the command through a shell, so the quotes would be passed through literally.
 
+#### Talos machine configs
+
+Only `talos/talsecret.sops.yaml` (the `talosctl gen secrets` bundle) is encrypted. Configs are rendered from stock `talosctl gen config` plus plaintext patches: `talos/<role>/` then `talos/node/<host>/`. Nodes, IPs and versions live in `talos/cluster.yaml`.
+
+Tools and tasks are pinned in `.mise.toml` and `mise-tasks/` (`mise install`, then `mise tasks` to list). Needs `SOPS_AGE_KEY_CMD` set (see above).
+```bash
+mise run talos:nodes                        # list nodes
+mise run talos:render-config w-op5080       # print the full config (contains secrets)
+mise run talos:diff                         # dry-run against every node
+mise run talos:apply-node w-op5080 -- --mode=no-reboot
+```
+
 #### Deploying secrets to the host
 
 Secrets are encrypted in `secrets.enc.yaml` and decrypted by hand on the Pi into

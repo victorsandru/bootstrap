@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="Render the Talos config for a node and print it"
+#MISE dir="{{config_root}}/talos"
+#USAGE arg "<node>" help="Node host from cluster.yaml"
+set -euo pipefail
+# Stock `talosctl gen config` base, then patches from <role>/ and node/<node>/.
+node="$(yq -e ".nodes[] | select(.host == \"$usage_node\")" cluster.yaml)"
+role="$(yq -r '.role' <<<"$node")"
+talos_version="$(yq -r '.talosVersion' cluster.yaml)"
+schematic="$(mise run -q talos:schematic-id $(yq -r '.schematic // ""' <<<"$node"))"
+patches=()
+for f in "$role"/*.yaml "node/$usage_node"/*.yaml; do
+    [[ -e $f ]] && patches+=(-p "@$f")
+done
+talosctl gen config "$(yq -r '.name' cluster.yaml)" "$(yq -r '.endpoint' cluster.yaml)" \
+    --with-secrets <(sops -d talsecret.sops.yaml) \
+    --talos-version "${talos_version%.*}" \
+    --kubernetes-version "$(yq -r '.kubernetesVersion' cluster.yaml)" \
+    --install-image "factory.talos.dev/metal-installer/$schematic:$talos_version" \
+    --output-types "$role" \
+    --with-docs=false --with-examples=false -o - |
+    talosctl machineconfig patch /dev/stdin "${patches[@]}"

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Print the image factory schematic ID for a schematic file (vanilla when empty)"
+#MISE dir="{{config_root}}/talos"
+#USAGE arg "[file]" help="Schematic file, relative to talos/"
+set -euo pipefail
+if [[ -n ${usage_file:-} ]]; then body="$(cat "$usage_file")"; else body='customization: {}'; fi
+curl -fsS -X POST --data-binary "$body" https://factory.talos.dev/schematics | yq -r '.id'

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="List nodes from cluster.yaml"
+#MISE dir="{{config_root}}/talos"
+set -euo pipefail
+yq -r '.nodes[] | [.host, .ip, .role] | @tsv' cluster.yaml | column -t

@@ -1,0 +1,16 @@
+name: atlas
+endpoint: https://192.168.100.201:6443
+talosVersion: v1.14.5
+kubernetesVersion: 1.37.1
+nodes:
+  - host: controlplane
+    ip: 192.168.100.201
+    role: controlplane
+  - host: w-op5080
+    ip: 192.168.100.202
+    role: worker
+    schematic: schematic.yaml
+  - host: w-op7060
+    ip: 192.168.100.203
+    role: worker
+    schematic: schematic.yaml
